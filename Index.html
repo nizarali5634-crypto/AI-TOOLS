@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Depot — Saare AI Tools Ek Jaga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #10152B;
+    --navy-2: #171D3B;
+    --card: #1C2344;
+    --cream: #F3F1E8;
+    --amber: #E8A33D;
+    --teal: #4F9B93;
+    --coral: #D96B4F;
+    --line: rgba(243,241,232,0.10);
+    --muted: rgba(243,241,232,0.62);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--navy);
+    color:var(--cream);
+    font-family:'Inter', sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3{font-family:'Space Grotesk', sans-serif;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  a{color:inherit;}
+  ::selection{background:var(--amber); color:var(--navy);}
+
+  /* background texture */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:64px 64px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 75%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .wrap{max-width:1180px; margin:0 auto; padding:0 28px; position:relative; z-index:1;}
+
+  /* NAV */
+  nav{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter: blur(10px);
+    background:rgba(16,21,43,0.85);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; padding:18px 28px;}
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.15rem; letter-spacing:-0.01em;}
+  .brand .dot{width:10px; height:10px; border-radius:50%; background:var(--amber); box-shadow:0 0 12px var(--amber);}
+  .navlinks{display:flex; gap:28px; font-size:0.92rem; color:var(--muted);}
+  .navlinks a{transition:color .2s;}
+  .navlinks a:hover{color:var(--amber);}
+  @media(max-width:720px){.navlinks{display:none;}}
+
+  /* HERO */
+  .hero{padding:96px 0 64px; position:relative;}
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:0.78rem; letter-spacing:0.12em;
+    color:var(--amber); text-transform:uppercase; display:flex; align-items:center; gap:10px; margin-bottom:22px;
+  }
+  .eyebrow::before{content:""; width:26px; height:1px; background:var(--amber);}
+  .hero h1{
+    font-size:clamp(2.4rem, 6vw, 4.3rem);
+    font-weight:700; letter-spacing:-0.03em; line-height:1.04; max-width:14ch;
+  }
+  .hero h1 em{font-style:normal; color:var(--amber);}
+  .hero p{margin-top:22px; max-width:56ch; color:var(--muted); font-size:1.08rem;}
+
+  .search-row{
+    margin-top:40px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;
+  }
+  .search-box{
+    flex:1 1 340px; display:flex; align-items:center; gap:10px;
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:14px 18px;
+  }
+  .search-box input{
+    background:none; border:none; outline:none; color:var(--cream); font-size:0.98rem; width:100%; font-family:'Inter',sans-serif;
+  }
+  .search-box input::placeholder{color:var(--muted);}
+  .stat-strip{display:flex; gap:34px; margin-top:44px; flex-wrap:wrap;}
+  .stat-strip div b{display:block; font-family:'Space Grotesk',sans-serif; font-size:1.7rem; color:var(--cream);}
+  .stat-strip div span{font-size:0.82rem; color:var(--muted);}
+
+  /* FILTER TABS */
+  .filters{
+    display:flex; gap:10px; flex-wrap:wrap; margin:56px 0 30px;
+  }
+  .filter-btn{
+    font-family:'JetBrains Mono', monospace; font-size:0.82rem;
+    padding:10px 18px; border-radius:100px; border:1px solid var(--line);
+    background:transparent; color:var(--muted); cursor:pointer; transition:all .2s;
+  }
+  .filter-btn:hover{border-color:var(--amber); color:var(--cream);}
+  .filter-btn.active{background:var(--amber); color:var(--navy); border-color:var(--amber); font-weight:600;}
+
+  section{padding:20px 0 70px; position:relative;}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:30px; flex-wrap:wrap; gap:10px;}
+  .section-head h2{font-size:1.9rem; letter-spacing:-0.01em;}
+  .section-head span{color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:0.82rem;}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(270px,1fr)); gap:18px;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px;
+    display:flex; flex-direction:column; gap:12px; transition:transform .2s, border-color .2s;
+  }
+  .card:hover{transform:translateY(-4px); border-color:rgba(232,163,61,0.4);}
+  .card-top{display:flex; align-items:center; justify-content:space-between;}
+  .card-icon{
+    width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    font-size:1.2rem; font-weight:700; font-family:'Space Grotesk',sans-serif;
+  }
+  .tag{
+    font-family:'JetBrains Mono', monospace; font-size:0.68rem; padding:4px 9px; border-radius:100px;
+    background:rgba(243,241,232,0.06); color:var(--muted); text-transform:uppercase; letter-spacing:0.04em;
+  }
+  .tag.free{color:var(--teal); background:rgba(79,155,147,0.15);}
+  .card h3{font-size:1.12rem; margin-top:2px;}
+  .card p{font-size:0.9rem; color:var(--muted); flex:1;}
+  .card-link{
+    font-family:'JetBrains Mono', monospace; font-size:0.8rem; color:var(--amber);
+    display:inline-flex; align-items:center; gap:6px; text-decoration:none; margin-top:4px;
+  }
+  .card-link::after{content:"→"; transition:transform .2s;}
+  .card-link:hover::after{transform:translateX(3px);}
+
+  /* PROMPT LIBRARY */
+  .prompt-card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .prompt-text{
+    font-family:'JetBrains Mono', monospace; font-size:0.85rem; color:var(--cream);
+    background:rgba(0,0,0,0.25); border-radius:8px; padding:14px; line-height:1.7;
+  }
+  .copy-btn{
+    align-self:flex-start; font-family:'JetBrains Mono', monospace; font-size:0.78rem;
+    background:none; border:1px solid var(--line); color:var(--muted); padding:8px 14px; border-radius:8px; cursor:pointer;
+    transition:all .2s;
+  }
+  .copy-btn:hover{border-color:var(--amber); color:var(--amber);}
+  .copy-btn.copied{border-color:var(--teal); color:var(--teal);}
+
+  footer{border-top:1px solid var(--line); padding:40px 0; text-align:center; color:var(--muted); font-size:0.85rem;}
+  footer .mono{color:var(--amber);}
+
+  .hidden{display:none !important;}
+
+  @media(max-width:640px){
+    .hero{padding:64px 0 40px;}
+    .stat-strip{gap:24px;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> AI Depot</div>
+    <div class="navlinks">
+      <a href="#chatbots">Chatbots</a>
+      <a href="#images">Image Generators</a>
+      <a href="#free">Free Tools</a>
+      <a href="#prompts">Prompt Library</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Curated AI Directory</div>
+    <h1>Har acha <em>AI tool</em>, ek hi jagah rakha hua.</h1>
+    <p>Chatbots, image generators aur ready-made prompts — sab search karo, filter karo, aur seedha use karne ke liye link pe click karo. Koi signup, koi confusion nahi.</p>
+
+    <div class="search-row">
+      <div class="search-box">
+        <span class="mono" style="color:var(--muted)">⌕</span>
+        <input id="searchInput" type="text" placeholder="Tool dhoondo — jaise 'image' ya 'chatbot'...">
+      </div>
+    </div>
+
+    <div class="stat-strip">
+      <div><b id="countAll">0</b><span>Total tools listed</span></div>
+      <div><b>3</b><span>Categories</span></div>
+      <div><b id="countFree">0</b><span>100% free tools</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="filters" id="filterBar">
+    <button class="filter-btn active" data-filter="all">All Tools</button>
+    <button class="filter-btn" data-filter="chatbot">Chatbots</button>
+    <button class="filter-btn" data-filter="image">Image Generators</button>
+    <button class="filter-btn" data-filter="free">Free Only</button>
+  </div>
+</div>
+
+<section id="chatbots">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>💬 Chatbots</h2>
+      <span class="mono">// baat-cheet, likhna, coding help</span>
+    </div>
+    <div class="grid" id="chatbotGrid"></div>
+  </div>
+</section>
+
+<section id="images">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>🎨 Image Generators</h2>
+      <span class="mono">// text se images banao</span>
+    </div>
+    <div class="grid" id="imageGrid"></div>
+  </div>
+</section>
+
+<section id="free">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>🆓 Free AI Tools</h2>
+      <span class="mono">// bina paise kharch kiye</span>
+    </div>
+    <div class="grid" id="freeGrid"></div>
+  </div>
+</section>
+
+<section id="prompts">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>📚 Prompt Library</h2>
+      <span class="mono">// copy karo, paste karo, chalao</span>
+    </div>
+    <div class="grid" id="promptGrid"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Banaya gaya <span class="mono">AI Depot</span> ke saath — apna khud ka AI directory, bilkul free.</p>
+  </div>
+</footer>
+
+<script>
+const tools = [
+  // CHATBOTS
+  {name:"ChatGPT", desc:"OpenAI ka sab se mashhoor chatbot — likhna, coding, brainstorming sab ke liye.", cat:"chatbot", free:true, link:"https://chat.openai.com", icon:"C", color:"#4F9B93"},
+  {name:"Claude", desc:"Anthropic ka AI assistant — lambi conversations aur documents ke liye behtareen.", cat:"chatbot", free:true, link:"https://claude.ai", icon:"A", color:"#E8A33D"},
+  {name:"Gemini", desc:"Google ka AI chatbot — Google Search aur Workspace ke saath integrated.", cat:"chatbot", free:true, link:"https://gemini.google.com", icon:"G", color:"#D96B4F"},
+  {name:"Perplexity", desc:"AI-powered search engine jo sources ke saath jawab deta hai.", cat:"chatbot", free:true, link:"https://www.perplexity.ai", icon:"P", color:"#4F9B93"},
+  {name:"Microsoft Copilot", desc:"Bing aur Windows ke saath built-in AI assistant, free access.", cat:"chatbot", free:true, link:"https://copilot.microsoft.com", icon:"M", color:"#E8A33D"},
+  {name:"Meta AI", desc:"WhatsApp, Instagram aur web par Meta ka free chatbot.", cat:"chatbot", free:true, link:"https://www.meta.ai", icon:"Me", color:"#D96B4F"},
+
+  // IMAGE GENERATORS
+  {name:"Bing Image Creator", desc:"DALL-E based, Microsoft account se bilkul free images banao.", cat:"image", free:true, link:"https://www.bing.com/images/create", icon:"B", color:"#E8A33D"},
+  {name:"Leonardo AI", desc:"High-quality art aur game assets ke liye, daily free credits.", cat:"image", free:true, link:"https://leonardo.ai", icon:"L", color:"#4F9B93"},
+  {name:"Ideogram", desc:"Text aur typography wali images banane mein sab se acha.", cat:"image", free:true, link:"https://ideogram.ai", icon:"I", color:"#D96B4F"},
+  {name:"Playground AI", desc:"Simple interface, free daily generations, styles bhi customize ho sakte hain.", cat:"image", free:true, link:"https://playground.com", icon:"Pg", color:"#4F9B93"},
+  {name:"Adobe Firefly", desc:"Commercial-safe images, Adobe ke tools ke saath integrated.", cat:"image", free:true, link:"https://firefly.adobe.com", icon:"Fy", color:"#E8A33D"},
+  {name:"Midjourney", desc:"Sab se artistic results dene wala tool — Discord se chalta hai (paid).", cat:"image", free:false, link:"https://www.midjourney.com", icon:"Mj", color:"#D96B4F"},
+];
+
+const prompts = [
+  {title:"Blog Post Outline", text:"Ek detailed blog post outline likho topic '[TOPIC]' par. Isme intro, 5 main headings, har heading ke 2 sub-points, aur ek conclusion shamil karo. Tone: [beginner-friendly / professional]."},
+  {title:"Instagram Caption", text:"Meri [product/photo] ke liye 3 alag Instagram captions likho — ek funny, ek professional, ek emotional. Har caption ke sath 5 relevant hashtags bhi do."},
+  {title:"Code Explainer", text:"Neeche diye gaye code ko line-by-line simple lafzon mein samjhao, jaise kisi beginner ko sikha rahe ho:\n\n[PASTE YOUR CODE HERE]"},
+  {title:"Image Prompt Builder", text:"Ek detailed AI image-generation prompt banao is idea ke liye: '[YOUR IDEA]'. Isme subject, style (jaise cinematic, watercolor, 3D render), lighting, aur camera angle shamil karo."},
+  {title:"Study Notes Maker", text:"Is topic '[TOPIC]' ke bare mein exam-ready study notes banao. Bullet points mein, easy language mein, aur end mein 5 possible exam questions bhi do."},
+  {title:"Business Idea Critique", text:"Meri business idea hai: '[YOUR IDEA]'. Iske pros, cons, target audience, aur ek simple 30-din ka launch plan batao."},
+];
+
+function cardHTML(t){
+  return `
+  <div class="card" data-cat="${t.cat}" data-free="${t.free}" data-name="${t.name.toLowerCase()} ${t.desc.toLowerCase()}">
+    <div class="card-top">
+      <div class="card-icon" style="background:${t.color}22; color:${t.color};">${t.icon}</div>
+      <span class="tag ${t.free ? 'free' : ''}">${t.free ? 'Free' : 'Paid'}</span>
+    </div>
+    <h3>${t.name}</h3>
+    <p>${t.desc}</p>
+    <a class="card-link" href="${t.link}" target="_blank" rel="noopener">Try it now</a>
+  </div>`;
+}
+
+function promptCardHTML(p, idx){
+  return `
+  <div class="prompt-card">
+    <h3>${p.title}</h3>
+    <div class="prompt-text" id="prompt-${idx}">${p.text.replace(/\n/g,'<br>')}</div>
+    <button class="copy-btn" onclick="copyPrompt(${idx}, this)">Copy prompt</button>
+  </div>`;
+}
+
+function copyPrompt(idx, btn){
+  const text = prompts[idx].text;
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent = "Copied ✓";
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.textContent = "Copy prompt"; btn.classList.remove('copied'); }, 1800);
+  });
+}
+
+const chatbotGrid = document.getElementById('chatbotGrid');
+const imageGrid = document.getElementById('imageGrid');
+const freeGrid = document.getElementById('freeGrid');
+const promptGrid = document.getElementById('promptGrid');
+
+tools.filter(t=>t.cat==='chatbot').forEach(t=>chatbotGrid.innerHTML += cardHTML(t));
+tools.filter(t=>t.cat==='image').forEach(t=>imageGrid.innerHTML += cardHTML(t));
+tools.filter(t=>t.free).forEach(t=>freeGrid.innerHTML += cardHTML(t));
+prompts.forEach((p,idx)=>promptGrid.innerHTML += promptCardHTML(p, idx));
+
+document.getElementById('countAll').textContent = tools.length;
+document.getElementById('countFree').textContent = tools.filter(t=>t.free).length;
+
+// Filter buttons
+const filterBtns = document.querySelectorAll('.filter-btn');
+filterBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    filterBtns.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    document.querySelectorAll('.card').forEach(card=>{
+      const cat = card.dataset.cat;
+      const isFree = card.dataset.free === 'true';
+      let show = true;
+      if(f==='chatbot') show = cat==='chatbot';
+      else if(f==='image') show = cat==='image';
+      else if(f==='free') show = isFree;
+      card.classList.toggle('hidden', !show);
+    });
+  });
+});
+
+// Search
+document.getElementById('searchInput').addEventListener('input', (e)=>{
+  const q = e.target.value.toLowerCase().trim();
+  document.querySelectorAll('.card').forEach(card=>{
+    const match = card.dataset.name.includes(q);
+    card.classList.toggle('hidden', !match);
+  });
+});
+</script>
+
+</body>
+</html>
